@@ -825,8 +825,8 @@ class GymStateNotifier extends _$GymStateNotifier {
     _logger.fine('Clearing state');
     state = state.copyWith(
       isInitialized: false,
-      pages: [],
-      currentPage: 0,
+      // pages and currentPage stay: the PageView is still showing the summary,
+      // and dropping them would leave it scrolled past its last child
       progress: const {},
       addedExercises: const [],
 

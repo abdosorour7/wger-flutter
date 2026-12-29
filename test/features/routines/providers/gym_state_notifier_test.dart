@@ -1782,7 +1782,9 @@ void main() {
       notifier.goTo(16);
 
       expect(notifier.state.isInitialized, isFalse);
-      expect(notifier.state.pages, isEmpty);
+      // The summary is still on screen, so its page has to stay
+      expect(notifier.state.pages, isNotEmpty);
+      expect(notifier.state.currentPage, 16);
     });
 
     test('a forward swipe follows the workout progression', () {
