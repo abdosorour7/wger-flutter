@@ -1,0 +1,30 @@
+name: Temporary verification
+on:
+  push:
+    branches: [ temp/verify-gym-mode ]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Berlin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/flutter-common
+      - name: Format check of the files changed by the fix
+        run: |
+          git checkout origin/fix/gym-mode-summary-pages -- lib test
+          dart format --output=none --set-exit-if-changed $(git diff --cached --name-only origin/master -- lib test)
+          git checkout origin/master -- lib test
+      - name: Probe without the fix
+        run: |
+          cp tool/probe/probe_patch.dart test/features/routines/screens/gym_mode_test.dart
+          flutter test test/features/routines/screens/gym_mode_test.dart --plain-name 'Test the widgets on the gym mode screen' || true
+      - name: Probe with the fix
+        run: |
+          git checkout origin/fix/gym-mode-summary-pages -- lib
+          flutter test test/features/routines/screens/gym_mode_test.dart --plain-name 'Test the widgets on the gym mode screen' || true
