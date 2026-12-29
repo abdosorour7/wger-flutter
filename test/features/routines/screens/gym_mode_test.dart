@@ -398,6 +398,8 @@ void main() {
         expect(find.byIcon(Icons.chevron_left), findsOneWidget);
         expect(find.byIcon(Icons.close), findsOneWidget);
         expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+        final pageController = tester.widget<PageView>(find.byType(PageView)).controller!;
+        final sessionIndex = pageController.page!.round();
         await tester.tap(find.byIcon(Icons.chevron_right));
         await tester.pumpAndSettle();
 
@@ -405,6 +407,11 @@ void main() {
         // Workout summary
         //
         expect(find.byType(WorkoutSummary), findsOneWidget);
+        expect(
+          pageController.page,
+          sessionIndex + 1,
+          reason: 'ending the workout must not remove pages from under the PageView',
+        );
         expect(find.byIcon(Icons.chevron_left), findsOneWidget);
         expect(find.byIcon(Icons.close), findsOneWidget);
         expect(find.byIcon(Icons.chevron_right), findsNothing);
